@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080b0a"><title>Bali Prompt Studio</title>
+<style>
+:root{--bg:#080b0a;--panel:#111816;--panel2:#17221e;--green:#a6ff00;--muted:#a7b5ad;--line:#26362e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f2f7f3;font:15px system-ui,Arial,sans-serif}
+header{padding:22px 18px 16px;background:linear-gradient(135deg,#14251c,#080b0a);border-bottom:1px solid var(--line)}
+.brand{color:var(--green);font-weight:900;letter-spacing:1.5px;font-size:22px}header p{margin:5px 0 0;color:var(--muted);font-size:13px}
+main{padding:15px;max-width:850px;margin:auto}.search{width:100%;padding:14px;border-radius:13px;border:1px solid var(--line);background:var(--panel);color:white;font-size:16px;outline:none}
+.tabs{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}.tab,button{border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:#eaf4ed;padding:9px 12px;font-weight:650}
+.tab.active,button.primary{background:var(--green);color:#10170b;border-color:var(--green)}
+h2{font-size:17px;margin:18px 0 10px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.cat{padding:13px;text-align:left;min-height:66px}.cat small{display:block;color:var(--muted);font-weight:400;margin-top:4px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.card h3{margin:0 0 9px;font-size:15px}.prompt{white-space:pre-wrap;color:#d5e2d9;line-height:1.55;font-size:14px}
+.actions{display:flex;gap:8px;margin-top:12px}.actions button{flex:1}
+.muted{color:var(--muted);font-size:12px}.topline{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.hidden{display:none}@media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style></head>
+<body>
+<header><div class="brand">BALI PROMPT STUDIO</div><p>Offline AI prompt library · Urdu + English · Copy in one tap</p></header>
+<main>
+<input id="search" class="search" placeholder="Search prompts or categories… / تلاش کریں">
+<div class="tabs"><button id="en" class="tab active">English</button><button id="ur" class="tab">اردو</button><button id="fav" class="tab">★ Favorites</button></div>
+<section id="home"><div class="topline"><h2>Explore 26 Categories</h2><span class="muted">Works offline</span></div><div id="cats" class="grid"></div></section>
+<section id="results" class="hidden"><div class="topline"><h2 id="heading">Prompts</h2><button id="back">← Categories</button></div><div id="cards"></div></section>
+<p class="muted">Tip: Add your own photo as an image reference in your AI tool. This app stores prompts locally and does not upload photos.</p>
+</main>
+<script>
+const names=["Boys Prompts","Girls Prompts","Couple Prompts","Action Prompts","Sad Prompts","Cinematic Prompts","DSLR Photography","Luxury Lifestyle","Attitude & Gangster","Royal Look","Pakistani Traditional","Wedding Photography","Fashion & Modeling","Instagram & Profile Pictures","Street Photography","Nature & Outdoor","Night Photography","Travel Photography","Friendship & Friends","Family Portraits","Emotional & Romantic","Anime & Cartoon","3D Character Prompts","Superhero Prompts","AI Video Prompts","Face & Identity Preservation"];
+const urNames=["لڑکوں کے پرامپٹس","لڑکیوں کے پرامپٹس","جوڑوں کے پرامپٹس","ایکشن پرامپٹس","اداس پرامپٹس","سنیماٹک پرامپٹس","DSLR فوٹوگرافی","لگژری لائف اسٹائل","اٹیٹیوڈ اور گینگسٹر","رائل لک","پاکستانی روایتی","شادی کی فوٹوگرافی","فیشن اور ماڈلنگ","انسٹاگرام پروفائل","اسٹریٹ فوٹوگرافی","قدرتی مناظر","رات کی فوٹوگرافی","سفر کی فوٹوگرافی","دوستی","خاندانی پورٹریٹ","جذباتی اور رومانوی","اینیمی اور کارٹون","تھری ڈی کردار","سپر ہیرو","AI ویڈیو","چہرے کی شناخت محفوظ رکھیں"];
+const templates=[
+"Create a premium realistic portrait of the person in the uploaded reference photo. Preserve the exact facial identity, face shape, eyes, nose, lips, beard, skin tone and natural texture. Outfit: modern casual streetwear. Natural DSLR lighting, detailed background, realistic shadows, 4K.",
+"Create an elegant portrait using the uploaded reference photo. Keep the person's real face and identity unchanged. Style the outfit and background tastefully, natural skin texture, soft cinematic light, premium editorial photography.",
+"Create a natural romantic couple portrait using the provided reference photos. Preserve both faces and identities exactly. Coordinated elegant outfits, genuine expressions, beautiful soft light, realistic proportions and DSLR detail.",
+"Create a dynamic cinematic action scene featuring the person from the reference photo. Preserve their exact face and identity. Dramatic movement, realistic environment, controlled motion blur, cinematic lighting, photorealistic details.",
+"Create a subtle emotional portrait of the person in the reference photo. Preserve their exact identity and natural facial details. Thoughtful expression, gentle rain on the window, muted cinematic colors, realistic photography.",
+"Create a cinematic movie still featuring the person from the reference photo. Preserve the exact face and identity. Wide composition, atmospheric lighting, volumetric haze, rich contrast, realistic film color grading.",
+"Professional DSLR photograph, 85mm portrait lens look, natural depth of field, crisp focus on the subject, realistic skin texture, balanced exposure, premium photographic detail.",
+"Place the person from the reference photo in a refined luxury setting. Preserve exact facial identity. Tailored outfit, tasteful premium interior, natural reflections, sophisticated cinematic lighting.",
+"Create a confident powerful portrait of the person in the reference photo. Preserve their exact face. Dark premium outfit, urban night setting, dramatic but realistic lighting, composed confident pose.",
+"Create a royal editorial portrait using the reference person. Preserve exact face and identity. Elegant traditional-inspired outfit, heritage architecture, refined details, warm cinematic light.",
+"Create a Pakistani traditional portrait. Preserve the reference person's exact face and identity. Elegant shalwar kameez, authentic cultural setting, natural daylight, realistic fabric texture.",
+"Create a premium wedding portrait with elegant traditional clothing and tasteful décor. Preserve the subject's exact face and identity. Warm natural light, realistic skin and fabric detail.",
+"Create a high-fashion editorial portrait of the reference person. Preserve exact facial identity. Modern styling, confident pose, clean studio lighting, premium magazine photography.",
+"Create a clean social-media profile portrait of the reference person. Preserve exact face and identity. Simple attractive background, centered composition, natural light, sharp eyes, realistic skin texture.",
+"Create an authentic street photograph featuring the reference person. Preserve exact face and identity. Urban Pakistani street setting, candid composition, natural ambient light, documentary realism.",
+"Create a beautiful outdoor portrait in a natural landscape. Preserve exact face and identity. Soft daylight, realistic greenery, balanced colors, detailed environment, DSLR quality.",
+"Create a dramatic night portrait of the reference person. Preserve exact face and identity. Tasteful city lights in the background, realistic low-light photography, sharp subject, natural shadows.",
+"Create a travel portrait of the reference person at a beautiful destination. Preserve exact face and identity. Natural candid pose, realistic local environment, golden-hour light, editorial travel photography.",
+"Create a warm friendship photograph with the provided people. Preserve every person's exact face and identity. Natural interaction, relaxed candid pose, realistic lighting and proportions.",
+"Create a timeless family portrait using the provided reference photos. Preserve every person's exact identity and age. Coordinated tasteful clothing, warm natural expressions, realistic studio lighting.",
+"Create a heartfelt romantic portrait of the reference person. Preserve exact face and identity. Gentle warm light, intimate cinematic atmosphere, subtle emotion, natural skin texture.",
+"Transform the subject into a polished anime-inspired character while keeping recognizable identity cues from the reference. Clean linework, expressive but consistent features, detailed stylized environment.",
+"Create a high-quality 3D character based on the reference person. Preserve recognizable facial identity. Detailed materials, realistic fabric, studio render, cinematic light, polished 3D finish.",
+"Create an original superhero scene featuring the reference person. Preserve exact face and identity. Original armor design, dramatic heroic pose, cinematic city environment, realistic lighting.",
+"Create an 8-second cinematic video from the reference image. Keep the person's face and identity consistent in every frame. Natural body motion, stable anatomy, smooth camera movement, no face morphing or extra limbs.",
+"STRICT IDENTITY PRESERVATION: Use the uploaded photo as the sole facial reference. Do not regenerate, beautify, reshape, retouch, age, or alter the face. Keep face shape, eyes, eyebrows, nose, lips, jawline, beard, moustache, skin tone, expression and natural texture unchanged. Edit only clothing, background, lighting and composition. If identity cannot be preserved, leave the face untouched."
+];
+let language="en",current=-1,favorites=JSON.parse(localStorage.getItem("bps-favs")||"[]");
+const $=id=>document.getElementById(id);
+function renderCats(filter=""){ $("cats").innerHTML="";names.forEach((n,i)=>{let label=language==="ur"?urNames[i]:n;if((n+" "+urNames[i]).toLowerCase().includes(filter.toLowerCase())){let b=document.createElement("button");b.className="cat";b.innerHTML=label+"<small>2 ready prompts · Copy instantly</small>";b.onclick=()=>openCat(i);$("cats").appendChild(b)}})}
+function promptText(i){return templates[i]+"\n\nOptional negative prompt: altered face, face swap, beauty filter, plastic skin, distorted hands, extra fingers, blurry details, watermark, text."}
+function renderCards(ids){$("cards").innerHTML="";ids.forEach(i=>{let c=document.createElement("article");c.className="card";let p=promptText(i);c.innerHTML='<h3>'+((language==="ur"?urNames[i]:names[i]))+'</h3><div class="prompt"></div><div class="actions"><button class="primary copy">Copy prompt</button><button class="save">'+(favorites.includes(i)?"★ Saved":"☆ Favorite")+'</button></div>';c.querySelector(".prompt").textContent=p;c.querySelector(".copy").onclick=async()=>{try{await navigator.clipboard.writeText(p)}catch(e){let t=document.createElement("textarea");t.value=p;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove()}c.querySelector(".copy").textContent="Copied ✓";setTimeout(()=>c.querySelector(".copy").textContent="Copy prompt",1200)};c.querySelector(".save").onclick=()=>{favorites=favorites.includes(i)?favorites.filter(x=>x!==i):[...favorites,i];localStorage.setItem("bps-favs",JSON.stringify(favorites));c.querySelector(".save").textContent=favorites.includes(i)?"★ Saved":"☆ Favorite"};$("cards").appendChild(c)})}
+function openCat(i){current=i;$("home").classList.add("hidden");$("results").classList.remove("hidden");$("heading").textContent=language==="ur"?urNames[i]:names[i];renderCards([i])}
+$("back").onclick=()=>{$("results").classList.add("hidden");$("home").classList.remove("hidden")};
+$("en").onclick=()=>{language="en";$("en").classList.add("active");$("ur").classList.remove("active");renderCats($("search").value)};
+$("ur").onclick=()=>{language="ur";$("ur").classList.add("active");$("en").classList.remove("active");renderCats($("search").value)};
+$("fav").onclick=()=>{$("home").classList.add("hidden");$("results").classList.remove("hidden");$("heading").textContent="★ Favorites";renderCards(favorites)};
+$("search").oninput=e=>{if(!$("home").classList.contains("hidden"))renderCats(e.target.value);else{let q=e.target.value.toLowerCase();renderCards(names.map((n,i)=>i).filter(i=>(names[i]+" "+urNames[i]+" "+templates[i]).toLowerCase().includes(q)))}};
+renderCats();
+</script></body></html>
